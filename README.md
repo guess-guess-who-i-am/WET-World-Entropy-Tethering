@@ -33,7 +33,7 @@ WET doesn’t just reduce hallucinations — it **anchors generation to the corr
 ## 🏗️ Architecture Overview
 
 ```
-LLM_hallucination-ours-linear-flow-PH3-neoqa/
+WET/
 ├─ README.md                 # 📝 Project overview (method, pipeline, usage)
 ├─ environment.yml           # 🌍 Project conda environment
 │
@@ -61,7 +61,7 @@ LLM_hallucination-ours-linear-flow-PH3-neoqa/
 ### 🧮 1. World Entropy Monitoring
 
 * **Lightweight Uncertainty Detection** – Uses **prefix activations** to predict cross-world drift
-* **Anchor States** – Extracts hidden representations from **critical prompt positions** 
+* **Anchor States** – Extracts hidden representations from **critical prompt positions**
 * **Entropy-Based Gating** – **Dynamically triggers intervention** only when uncertainty is **high**
 
 ### 🧭 2. World Geometry via Conditional Score Matching
@@ -94,14 +94,14 @@ WET achieves **state-of-the-art world consistency** across diverse hallucination
 
 ## 💡 Key Features
 
-| Feature                                              | Description                                                                                              |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| **🌡️World Entropy Monitoring**               | Detects uncertainty via **prefix activations** to predict **cross‑world drift** during decoding.      |
-| 🧭**World Geometry Learning**                  | Learns gradient fields pointing toward the **target world’s manifold** via conditional score matching. |
-| 🔧**Sparse Head Tethering**                    | Scales **only critical attention heads** to anchor the generation trajectory with minimal intervention. |
-| ⚡**Lightweight Inference‑Time Intervention** | **No retraining**—intervenes only when entropy is high, preserving base model behavior.                |
-| 🔄**Cross‑World Drift Detection**             | Formalizes hallucinations as **geometric drift** in the representation space.                           |
-| 🌐**Multi‑Domain Consistency**                | Tested on role‑play, fictional timelines, and open‑domain QA, **with consistent gains**.              |
+| Feature                                              | Description                                                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **🌡️World Entropy Monitoring**               | Detects uncertainty via**prefix activations** to predict **cross‑world drift** during decoding. |
+| 🧭**World Geometry Learning**                  | Learns gradient fields pointing toward the**target world’s manifold** via conditional score matching. |
+| 🔧**Sparse Head Tethering**                    | Scales**only critical attention heads** to anchor the generation trajectory with minimal intervention. |
+| ⚡**Lightweight Inference‑Time Intervention** | **No retraining**—intervenes only when entropy is high, preserving base model behavior.               |
+| 🔄**Cross‑World Drift Detection**             | Formalizes hallucinations as**geometric drift** in the representation space.                           |
+| 🌐**Multi‑Domain Consistency**                | Tested on role‑play, fictional timelines, and open‑domain QA,**with consistent gains**.              |
 
 ---
 
@@ -167,7 +167,6 @@ python scripts/compute_head_importance_score.py \
 
 ```
 
-
 Data sets can be found in these urls:
 
 timechara:[ahnjaewoo/timechara: 🧙🏻 Code and benchmark for our Findings of ACL 2024 paper - TimeChara: Evaluating Point-in-Time Character Hallucination of Role-Playing Large Language Models](https://github.com/ahnjaewoo/timechara)
@@ -177,9 +176,11 @@ NeoQA:[amazon-science/NeoQA](https://github.com/amazon-science/neoqa)
 TriviaQA:[mandarjoshi90/triviaqa: Code for the TriviaQA reading comprehension dataset](https://github.com/mandarjoshi90/triviaqa)
 
 Build the environment:
+
 ```bash
 conda env create -f environment.yml
 ```
+
 ---
 
 ## 🧠 Research Significance
