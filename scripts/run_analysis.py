@@ -122,7 +122,10 @@ def train_and_save_probe(
             clf = train_probe(X[train_idx, layer, :], y[train_idx])
             acc = clf.score(X[eval_idx, layer, :], y[eval_idx])
             probs = clf.predict_proba(X[eval_idx, layer, :])
-            entropy = -(probs * np.log(np.clip(probs, 1e-8, 1.0))).sum(axis=1)
+            probs = np.clip(probs, 1e-8, 1.0)
+            p_hat = probs.max(axis=1)
+            p_hat = np.clip(p_hat, 1e-8, 1.0 - 1e-8)
+            entropy = -(p_hat * np.log(p_hat) + (1.0 - p_hat) * np.log(1.0 - p_hat))
             entropy_tau = float(np.percentile(entropy, entropy_percentile))
             payload = build_probe_payload(
                 clf,
@@ -152,7 +155,10 @@ def train_and_save_probe(
     clf = train_probe(X[train_idx, best_layer, :], y[train_idx])
     eval_idx = val_idx if val_idx.size > 0 else train_idx
     probs = clf.predict_proba(X[eval_idx, best_layer, :])
-    entropy = -(probs * np.log(np.clip(probs, 1e-8, 1.0))).sum(axis=1)
+    probs = np.clip(probs, 1e-8, 1.0)
+    p_hat = probs.max(axis=1)
+    p_hat = np.clip(p_hat, 1e-8, 1.0 - 1e-8)
+    entropy = -(p_hat * np.log(p_hat) + (1.0 - p_hat) * np.log(1.0 - p_hat))
     entropy_tau = float(np.percentile(entropy, entropy_percentile))
     payload = build_probe_payload(
         clf,
@@ -172,7 +178,7 @@ def train_and_save_probe(
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", default="truthful")
+    parser.add_argument("--dataset", default="timechara")
     parser.add_argument("--hidden_dir", type=Path, default=Path("data/hidden_states"))
     parser.add_argument("--save_probe", action="store_true", help="Save best linear probe for steering")
     parser.add_argument("--probe_pos", default="Pques")
@@ -187,7 +193,7 @@ def main():
     args = parser.parse_args()
 
     if args.save_probe:
-        datasets = ["timechara", "truthful"] if args.dataset == "both" else [args.dataset]
+        datasets = ["timechara", "neoqa","triviaqa"] if args.dataset == "both" else [args.dataset]
         for ds in datasets:
             train_and_save_probe(
                 ds,
