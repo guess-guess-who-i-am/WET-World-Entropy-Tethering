@@ -119,6 +119,7 @@ python scripts/extract_hidden_states.py \
   --output_dir "$HIDDEN_DIR" \  # hidden output
   --model_name "$MODEL_NAME" \  # model
   --max_prompts 100 \  # count
+  --head_top_k 0 \  # top-k off
   --prompt_slice head  # take head
 ```
 
