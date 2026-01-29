@@ -2,7 +2,7 @@
 
 ## 🌟Highlights
 
-✨WET（World Entropy Tethering）is a lightweight inference-time framework that detects and mitigates LLM hallucinations by **monitoring world entropy** and **geometrically tethering generation trajectories to the target discourse world** — achieving up to **21% higher** consistency with **extremely low overhead**.
+✨WET（World Entropy Tethering）is a lightweight inference-time framework that detects and mitigates LLM hallucinations by **monitoring world entropy** and **geometrically tethering generation trajectories to the target discourse world** — achieving up to **22.4% higher** consistency with **extremely low overhead**.
 
 ## 🧠 Core Idea
 
@@ -48,7 +48,7 @@ WET/
 │
 └─ src/                      # 🧩 Core algorithm modules
    ├─ model_utils.py             # 🛠️ Model loading, layer access, span utilities
-   ├─ probe_steering.py          # 🎯 Probe steering (entropy-gated delta)
+   ├─ probe_steering.py          # 🎯 Probe entropy monitor 
    ├─ head_modulation.py         # 🎚️ Head scaling (top‑K + normalization)
    └─ world_score.py             # 🧭 Score network definition + checkpoint I/O
 
@@ -112,42 +112,42 @@ Extract hidden states to build training subset for linear probe:
 ```bash
 COND="SWC"  # condition
   # extract hidden  # training subset
-python scripts/extract_hidden_states.py \
-  --dataset "$DATASET" \  # dataset
-  --conditions "$COND" \  # condition
-  --prompts_dir data/prompts \  # prompt folder
-  --output_dir "$HIDDEN_DIR" \  # hidden output
-  --model_name "$MODEL_NAME" \  # model
-  --max_prompts 100 \  # count
-  --head_top_k 0 \  # top-k off
-  --prompt_slice head  # take head
+python scripts\extract_hidden_states.py `
+  --dataset $Dataset `
+  --conditions $Cond `
+  --prompts_dir data\prompts `
+  --output_dir $HiddenDir `
+  --model_name $ModelName `
+  --max_prompts 100 `
+  --prompt_slice head `
+  --max_new_tokens 0
 ```
 
 Train the linear probe:
 
 ```bash
   # train linear probe
-python scripts/run_analysis.py \
-  --dataset "$DATASET" \  # dataset
-  --hidden_dir "$HIDDEN_DIR" \  # hidden input
-  --save_probe \  # save probe
-  --probe_pos Pques \  # probe position
-  --probe_label_key world_label \  # label key
-  --probe_train_cond "$COND" \  # condition
-  --probe_out_dir "$PROBE_DIR"  # probe output
+python scripts\run_analysis.py `
+  --dataset $Dataset `
+  --hidden_dir $HiddenDir `
+  --save_probe `
+  --probe_pos Pques `
+  --probe_label_key world_label `
+  --probe_train_cond $Cond `
+  --probe_out_dir $ProbeDir
 ```
 
 Train the score model:
 
 ```bash
   # train score model  
-python scripts/train_world_score.py \
-  --hidden_path "${HIDDEN_DIR}/${DATASET}_${COND}_hidden.pt" \  # hidden path
-  --pos Pques \  # position
-  --label_key world_label \  # label
-  --out_dir "$SCORE_DIR" \  # score output
-  --epochs 20 \  # epochs
-  --batch_size 256  # batch size
+python scripts\train_world_score.py `
+  --hidden_path (Join-Path $HiddenDir "${Dataset}_${Cond}_hidden.pt") `
+  --pos Pques `
+  --label_key world_label `
+  --out_dir $ScoreDir `
+  --epochs 20 `
+  --batch_size 256
 ```
 
 Compute head scores:
@@ -155,16 +155,16 @@ Compute head scores:
 ```bash
 
   #compute head importance  # head scores
-python scripts/compute_head_importance_score.py \
-  --hidden_path "${HIDDEN_DIR}/${DATASET}_${COND}_hidden.pt" \  # hidden path
-  --prompts_path "$PROMPTS_PATH" \  # prompts
-  --model_name "$MODEL_NAME" \  # model
-  --score_model_path "${SCORE_DIR}/score_model.pt" \  # score model
-  --out_path "${RESULTS_DIR}/${DATASET}_head_importance_score.npz" \  # output
-  --max_prompts 100 \  # count
-  --prompt_slice head \  # take head
-  --max_samples 100 \  # max samples
-  --mean_samples 100  # mean samples
+python scripts\compute_head_importance_score.py `
+  --hidden_path (Join-Path $HiddenDir "${Dataset}_${Cond}_hidden.pt") `
+  --prompts_path $PromptsPath `
+  --model_name $ModelName `
+  --score_model_path (Join-Path $ScoreDir "score_model.pt") `
+  --out_path (Join-Path $ResultsDir "${Dataset}_head_importance_score.npz") `
+  --max_prompts 100 `
+  --prompt_slice head `
+  --max_samples 100 `
+  --mean_samples 100
 
 ```
 
