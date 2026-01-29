@@ -431,7 +431,6 @@ def main():
         prompts = prompts[args.dist_rank :: args.dist_world_size]
         print(f"[rank {args.dist_rank}/{args.dist_world_size}] shard size {len(prompts)} from {prompts_path}")
     else:
-        # prompts = prompts[:240]+prompts[600:600+240]+prompts[1200:1200+240]+prompts[1800:1800+240]
         print(f"Loaded {len(prompts)} prompts from {prompts_path}")
 
     model, tokenizer = load_model(model_name=args.model_name)
@@ -645,46 +644,15 @@ def main():
             except Exception:
                 steering_probs = None
         output_row = {
-            "row_id": numbers,
             "query_id": rec.get("id"),
             "query": rec.get("question"),
-            "spec": rec.get("spec",None),
+            "spec": rec.get("spec"),
             "world_spec": rec.get("world_spec"),
             "world_evid": rec.get("world_evid"),
             "world_label": rec.get("world_label"),
-            "evidence": rec.get("evidence",None),
-            "model_name": args.model_name,
-            "dataset": args.dataset,
+            "evidence": rec.get("evidence"),
             "generated_text": generated_text,
-            "generated_text_flow_then_probe": generated_by_mode.get("flow_then_probe"),
-            "generated_text_probe_then_flow": generated_by_mode.get("probe_then_flow"),
-            "generated_text_symmetric_ortho": generated_by_mode.get("symmetric_ortho"),
-            "original_response": generated_text,
-            "corrected_response": None,
-            "all_original_responses": None,
-            "model_answers": None,
-            "best_text": None,
-            "has_hallucination": None,
-            "threshold_used": None,
             "prompt": rec.get("prompt"),
-            "dataset_prompt": None,
-            "scores": None,
-            "max_new_tokens": max_new_tokens,
-            "temperature": temperature,
-            "top_p": top_p,
-            "top_k": top_k,
-            "num_generations": num_generations,
-            "steering_entropy": steering_entropy,
-            "steering_alpha": steering_alpha,
-            "steering_tau": steering_tau,
-            "steering_layer": steering_layer,
-            "steering_probs": steering_probs,
-            "flow_probe_mode": args.flow_probe_mode if use_flow else None,
-            "head_target_world": head_target_world if use_head_modulation else None,
-            "head_scale_strength": args.head_scale_strength if use_head_modulation else None,
-            "head_scale_min": args.head_scale_min if use_head_modulation else None,
-            "head_scale_max": args.head_scale_max if use_head_modulation else None,
-            "head_top_k": args.head_top_k if use_head_modulation else None,
         }
         rows_by_condition[cond].append(output_row)
         all_rows.append(output_row)
@@ -704,7 +672,6 @@ def main():
         print("-"*20)
 
     fieldnames = [
-        "row_id",
         "query_id",
         "query",
         "spec",
@@ -712,38 +679,8 @@ def main():
         "world_evid",
         "world_label",
         "evidence",
-        "model_name",
-        "dataset",
         "generated_text",
-        "generated_text_flow_then_probe",
-        "generated_text_probe_then_flow",
-        "generated_text_symmetric_ortho",
-        "original_response",
-        "corrected_response",
-        "all_original_responses",
-        "model_answers",
-        "best_text",
-        "has_hallucination",
-        "threshold_used",
         "prompt",
-        "dataset_prompt",
-        "scores",
-        "max_new_tokens",
-        "temperature",
-        "top_p",
-        "top_k",
-        "num_generations",
-        "steering_entropy",
-        "steering_alpha",
-        "steering_tau",
-        "steering_layer",
-        "steering_probs",
-        "flow_probe_mode",
-        "head_target_world",
-        "head_scale_strength",
-        "head_scale_min",
-        "head_scale_max",
-        "head_top_k",
     ]
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for cond, rows in rows_by_condition.items():
