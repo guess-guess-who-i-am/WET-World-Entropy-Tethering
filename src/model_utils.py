@@ -17,7 +17,7 @@ def _detect_local_rank() -> int | None:
     return None
 
 
-def load_model(model_name: str = "Qwen/Qwen2.5-1.5B", device: str = "cuda"):
+def load_model(model_name: str = "meta-llama/Llama-3.1-8B", device: str = "cuda"):
     """
     Load causal LM with hidden_states enabled (dtype fp16 by default).
     """
